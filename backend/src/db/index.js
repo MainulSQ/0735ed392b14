@@ -7,6 +7,7 @@ const dataDir = path.join(__dirname, "..", "..", "data");
 const dbPath = path.join(dataDir, "vitals.db");
 
 function ensureDataDir() {
+  // Ensure the SQLite data directory exists before opening the file.
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
   }
@@ -26,6 +27,7 @@ function initSchema(db) {
       created_at TEXT NOT NULL
     );
 
+    -- Indexes support fast latest-per-device and latest-global queries.
     CREATE INDEX IF NOT EXISTS idx_vitals_device_time
       ON vitals (device_id, timestamp DESC);
 
@@ -41,12 +43,9 @@ function createDb() {
   return db;
 }
 
+// Initialize the database and schema at process startup.
 const db = createDb();
 
 module.exports = { db, dbPath };
 
 
-// Works even if data/ folder doesn’t exist (reviewer-safe)
-// Works even if vitals.db doesn’t exist (setup first try)
-// Doesn’t recreate anything (idempotent)
-// Indexes support latest 100 + per-device queries
