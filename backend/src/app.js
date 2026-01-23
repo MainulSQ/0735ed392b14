@@ -10,6 +10,6 @@ app.use(express.json());
 app.get("/health", (req, res) => {
   res.json({ ok: true });
 });
-// Mount at /api
 app.use("/api", vitalsRoutes);
+
 module.exports = app;
