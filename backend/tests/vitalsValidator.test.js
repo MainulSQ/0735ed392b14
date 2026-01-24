@@ -5,7 +5,7 @@ describe("validateVital", () => {
     const future = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 
     const res = validateVital({
-      device_id: "dev-1",
+      device_id: "dev-7",
       timestamp: future,
       thermal_value: 1,
       battery_level: 50,
