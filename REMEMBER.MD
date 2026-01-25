@@ -157,3 +157,19 @@ Entity       Entity                  Model          JSON
 2. ✅ Business logic stays clean and testable
 3. ✅ Easy to swap implementations (API → Local DB)
 4. ✅ UI doesn't know about HTTP, JSON, or Dio
+
+### 1️⃣ Repository gives Cubit what…?
+
+Repository gives Cubit only the data and operations the UI needs, without exposing where or how the data is fetched.
+
+---
+
+### 2️⃣ Entity is stable because…?
+
+Entity is stable because it represents core business rules, which should not change when APIs, databases, or frameworks change.
+
+---
+
+### 3️⃣ Backend changes are isolated in…?
+
+Backend changes are isolated in the data layer, specifically in the remote data source and model mapping.

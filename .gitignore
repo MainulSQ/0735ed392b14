@@ -1,6 +1,6 @@
 # Project-specific ignored file
 REMEMBER.MD
-
+PROJECT_RECAP.txt
 # Node modules
 node_modules/
 
