@@ -1,82 +1,88 @@
-# DECISIONS
+﻿# DECISIONS
 
-## Ambiguity 1: Rolling average window size
-TBD
+This document records ambiguities, options considered, and tradeoffs.
 
-## Ambiguity 2: Per-device analytics vs global analytics
-TBD
+## Ambiguity 1: Which platform(s) to implement
+**Question**: Android only, iOS only, or both?
 
-## Ambiguity 3: Timestamp validation and clock drift
-TBD
+**Options**:
+- Android only
+- iOS only
+- Both
 
-## Assumptions Made
-TBD
-
-## Questions I Would Ask
-TBD
-# DECISIONS
-
-This document records ambiguities I identified, options considered, and the reasoning behind decisions made during the assignment.
+**Decision**: Android only.
+**Reasoning**: Android provides clear APIs for thermal, battery, and memory
+access and is the most reliable path to a complete MethodChannel solution.
+**Tradeoff**: No bonus for "both platforms".
 
 ---
 
-## Ambiguity 1: Which platform(s) to implement (Android vs iOS vs both)
-**Question**: The assignment requires at least one platform. Should I target Android only, iOS only, or both?
+## Ambiguity 2: Backend stack and persistence
+**Question**: What backend and storage ensure a stable, repeatable setup?
 
-**Options Considered**:
-- Option A: Android only
-- Option B: iOS only
-- Option C: Both Android and iOS
+**Options**:
+- Node.js + Express + SQLite
+- Node.js + JSON file
+- .NET + SQLite
 
-**Decision**: I chose **Android only** for the core submission.
-**Reasoning**: Android is my stronger ecosystem and provides clear APIs for thermal status, battery percentage, and memory usage. Focusing on one platform reduces risk and increases the likelihood of a fully working, high-quality MethodChannel implementation (the most important part of the test).
-
-**Trade-offs**: I will not get the “both platforms” bonus, but I maximize correctness and completeness on one platform.
-
----
-
-## Ambiguity 2: Backend tech stack and persistence mechanism
-**Question**: The assignment allows multiple stacks and storage options. What should I choose to make setup reliable and persistence guaranteed?
-
-**Options Considered**:
-- Option A: Node.js + Express + SQLite
-- Option B: Node.js + Express + JSON file + file locking
-- Option C: .NET + SQLite
-
-**Decision**: I chose **Node.js + Express + SQLite**.
-**Reasoning**: Node/Express is lightweight for a small REST API and easy to run locally. SQLite is file-based, persistent, and requires no external services, which helps ensure setup works on first try and data survives restarts.
-
-**Trade-offs**: SQLite is not ideal for high-scale distributed systems, but it is a strong fit for a small persistent service in a take-home assignment.
+**Decision**: Node.js + Express + SQLite.
+**Reasoning**: Simple local setup, file-based persistence, no external services.
+**Tradeoff**: Not scalable, but perfect for this assignment.
 
 ---
 
 ## Ambiguity 3: Rolling average window size
-**Question**: The assignment asks for rolling average but does not specify a window size.
+**Question**: What does "rolling average" mean without a specified window?
 
-**Options Considered**:
-- Option A: Average over all historical logs
-- Option B: Average over the last N logs (fixed N)
-- Option C: Time-based window (e.g., last hour/day)
+**Options**:
+- Entire history
+- Fixed last N logs
+- Time-based window
 
-**Decision**: I chose **Option B** with a default of **N = 10** logs per device.
-**Reasoning**: A fixed count window is simple, predictable, and easy to test. N=10 provides smoothing without being too “old” and keeps analytics fast. The analytics endpoint can optionally accept a `window` query param for flexibility.
-
-**Trade-offs**: A fixed-count window may not represent a consistent time span if logging frequency changes, but it is sufficient for this project’s goals.
-
----
-
-## Ambiguity 4: Analytics scope (per-device vs global)
-**Question**: Should analytics be computed across all devices or separated per device?
-
-**Options Considered**:
-- Option A: Global analytics across all devices
-- Option B: Per-device analytics using `device_id`
-
-**Decision**: I chose **per-device analytics**.
-**Reasoning**: The payload includes `device_id`, and combining metrics from different devices would produce misleading results. Per-device analytics better matches expected user needs and makes interpretation clear.
-
-**Trade-offs**: The API becomes slightly more complex (requires `device_id` for analytics), but it produces correct insights.
+**Decision**: Fixed last N logs, default N=10.
+**Reasoning**: Predictable, fast, and easy to test; supports a `window` query.
+**Tradeoff**: Window is count-based, not time-based.
 
 ---
 
-#
+## Ambiguity 4: Analytics scope
+**Question**: Global or per-device analytics?
+
+**Options**:
+- Global across all devices
+- Per-device by `device_id`
+
+**Decision**: Per-device analytics.
+**Reasoning**: Mixing devices produces misleading results.
+**Tradeoff**: Requires `device_id` parameter for analytics calls.
+
+---
+
+## Bonus: Offline queue + sync
+**Why chosen**: Highest user value with minimal risk and no backend changes.
+
+**How it works**:
+- `submitOrQueueVitals` attempts POST; if offline/fail, it queues locally.
+- `syncPendingVitals` uploads up to 50 queued items FIFO and stops on failure.
+
+**Storage**:
+- File: `pending_vitals.json`
+- Directory: application documents directory via `path_provider`
+
+**FIFO and stop-on-failure**:
+- FIFO keeps ordering aligned with time collected.
+- Stop on failure prevents losing data and allows a clean retry.
+
+**Tradeoffs**:
+- Manual sync only (no background tasks).
+- Adds `path_provider` for stable storage path.
+
+---
+
+## Assumptions Made
+- Android is the required platform for native sensor support.
+- Network availability is approximated via a simple connectivity check.
+
+## Questions I Would Ask
+- Should analytics be time-based rather than count-based?
+- Is background sync expected or restricted for this assignment?

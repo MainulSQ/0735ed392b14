@@ -14,6 +14,8 @@ class DashboardPage extends StatefulWidget {
 }
 
 class DashboardPageState extends State<DashboardPage> {
+  String? lastSyncedTimestamp;
+
   @override
   void initState() {
     super.initState();
@@ -82,6 +84,9 @@ class DashboardPageState extends State<DashboardPage> {
           final String timeLabel = vitals == null
               ? '--'
               : formatTimeLabel(vitals.timestamp);
+          final String lastSyncedLabel = lastSyncedTimestamp == null
+              ? '--'
+              : formatTimeLabel(lastSyncedTimestamp!);
           final double thermalPercent = thermalLevel / 3.0;
 
           return ListView(
@@ -98,9 +103,18 @@ class DashboardPageState extends State<DashboardPage> {
                     label: Text(deviceIdLabel),
                     backgroundColor: colors.surfaceContainerHighest,
                   ),
-                  Text(
-                    'Last updated: $timeLabel',
-                    style: Theme.of(context).textTheme.bodySmall,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        'Last updated: $timeLabel',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      Text(
+                        'Last synced: $lastSyncedLabel',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -252,6 +266,26 @@ class DashboardPageState extends State<DashboardPage> {
                   if (submitState is VitalsSubmitSuccess) {
                     showSnackBar(context, 'Submitted successfully');
                   }
+                  if (submitState is VitalsSubmitQueued) {
+                    showSnackBar(context, submitState.message);
+                  }
+                  if (submitState is VitalsSyncSuccess) {
+                    setState(() {
+                      lastSyncedTimestamp =
+                          DateTime.now().toUtc().toIso8601String();
+                    });
+                    if (submitState.syncedCount == 0) {
+                      showSnackBar(context, 'No pending logs');
+                    } else {
+                      showSnackBar(
+                        context,
+                        'Synced ${submitState.syncedCount} pending logs',
+                      );
+                    }
+                  }
+                  if (submitState is VitalsSyncFailure) {
+                    showSnackBar(context, submitState.message);
+                  }
                   if (submitState is VitalsSubmitFailure) {
                     showSnackBar(context, submitState.message);
                   }
@@ -292,6 +326,19 @@ class DashboardPageState extends State<DashboardPage> {
                     ),
                   );
                 },
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: isLoading
+                      ? null
+                      : () {
+                          context.read<VitalsSubmitCubit>().syncPending();
+                        },
+                  icon: const Icon(Icons.cloud_upload_outlined),
+                  label: const Text('Sync now'),
+                ),
               ),
               const SizedBox(height: 12),
               SizedBox(

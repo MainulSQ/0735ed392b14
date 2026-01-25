@@ -160,6 +160,10 @@ flutter pub get
 flutter run
 ```
 
+## Offline Queue + Sync
+
+See `OFFLINE_SYNC.md` for design, storage, and test steps.
+
 ---
 
 ## AI Usage

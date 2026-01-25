@@ -108,8 +108,8 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
               final analytics = state is VitalsHistoryLoaded
                   ? state.analytics
                   : state is VitalsHistoryEmpty
-                      ? state.analytics
-                      : null;
+                  ? state.analytics
+                  : null;
               final int rollingWindow = analytics?.window ?? analyticsWindow;
               final bool hasAnalytics = analytics != null;
 
@@ -123,13 +123,13 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
               }
 
               final String thermalText = hasAnalytics
-                  ? formatThermalValue(analytics!.rollingThermalValue)
+                  ? formatThermalValue(analytics.rollingThermalValue)
                   : '--';
               final String batteryText = hasAnalytics
-                  ? '${formatPercentValue(analytics!.rollingBatteryLevel)}%'
+                  ? '${formatPercentValue(analytics.rollingBatteryLevel)}%'
                   : '--';
               final String memoryText = hasAnalytics
-                  ? '${formatPercentValue(analytics!.rollingMemoryUsage)}%'
+                  ? '${formatPercentValue(analytics.rollingMemoryUsage)}%'
                   : '--';
 
               return RefreshIndicator(

@@ -1,15 +1,22 @@
 import 'package:flutter_app/features/vitals/data/network/network_info.dart';
 
+import '../../domain/entities/submit_result.dart';
 import '../../domain/entities/vital_entity.dart';
 import '../../domain/entities/vitals_analytics_entity.dart';
 import '../../domain/repositories/vitals_repository.dart';
+import '../datasources/pending_vitals_local_datasource.dart';
 import '../datasources/vitals_remote_datasource.dart';
-import '../models/vital_model.dart'; // Update this import to the correct path of NetworkInfo
+import '../models/vital_model.dart';
 
 class VitalsRepositoryImpl implements VitalsRepository {
   final VitalsRemoteDataSource remoteDataSource;
-  VitalsRepositoryImpl(this.remoteDataSource, this.networkInfo);
   final NetworkInfo networkInfo;
+  final PendingVitalsLocalDataSource pendingVitalsLocalDataSource;
+  VitalsRepositoryImpl(
+    this.remoteDataSource,
+    this.networkInfo,
+    this.pendingVitalsLocalDataSource,
+  );
 
   /// Submits vitals to the remote data source.
   @override
@@ -52,6 +59,78 @@ class VitalsRepositoryImpl implements VitalsRepository {
           ),
         )
         .toList();
+  }
+
+  @override
+  Future<void> enqueuePendingVital(VitalEntity vital) async {
+    final model = VitalModel(
+      deviceId: vital.deviceId,
+      timestamp: vital.timestamp,
+      thermalValue: vital.thermalValue,
+      batteryLevel: vital.batteryLevel,
+      memoryUsage: vital.memoryUsage,
+    );
+    await pendingVitalsLocalDataSource.enqueue(model);
+  }
+
+  @override
+  Future<SubmitResult> submitOrQueueVitals(VitalEntity vital) async {
+    final model = VitalModel(
+      deviceId: vital.deviceId,
+      timestamp: vital.timestamp,
+      thermalValue: vital.thermalValue,
+      batteryLevel: vital.batteryLevel,
+      memoryUsage: vital.memoryUsage,
+    );
+
+    final bool connected = await networkInfo.isConnected;
+    if (!connected) {
+      await pendingVitalsLocalDataSource.enqueue(model);
+      return SubmitResult.queued;
+    }
+
+    try {
+      await remoteDataSource.submitVitals(model);
+      return SubmitResult.submitted;
+    } catch (error) {
+      await pendingVitalsLocalDataSource.enqueue(model);
+      return SubmitResult.queued;
+    }
+  }
+
+  @override
+  Future<int> syncPendingVitals() async {
+    final bool connected = await networkInfo.isConnected;
+    if (!connected) {
+      return 0;
+    }
+
+    final pending = await pendingVitalsLocalDataSource.readAll();
+    if (pending.isEmpty) {
+      return 0;
+    }
+
+    const int maxBatch = 50;
+    int synced = 0;
+
+    for (final item in pending) {
+      if (synced >= maxBatch) {
+        break;
+      }
+      try {
+        await remoteDataSource.submitVitals(item.vital);
+        synced += 1;
+      } catch (error) {
+        break;
+      }
+    }
+
+    if (synced > 0) {
+      final remaining = pending.skip(synced).toList();
+      await pendingVitalsLocalDataSource.replaceAll(remaining);
+    }
+
+    return synced;
   }
 
   @override

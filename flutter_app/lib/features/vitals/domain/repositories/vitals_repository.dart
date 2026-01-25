@@ -1,3 +1,4 @@
+import '../entities/submit_result.dart';
 import '../entities/vital_entity.dart';
 import '../entities/vitals_analytics_entity.dart';
 
@@ -14,4 +15,7 @@ abstract class VitalsRepository {
     required String deviceId,
     int window = defaultAnalyticsWindow,
   });
+  Future<void> enqueuePendingVital(VitalEntity vital);
+  Future<SubmitResult> submitOrQueueVitals(VitalEntity vital);
+  Future<int> syncPendingVitals();
 }
