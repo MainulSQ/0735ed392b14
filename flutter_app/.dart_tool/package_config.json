@@ -152,6 +152,12 @@
       "languageVersion": "3.4"
     },
     {
+      "name": "percent_indicator",
+      "rootUri": "file:///C:/Users/Mainul%20Islam/AppData/Local/Pub/Cache/hosted/pub.dev/percent_indicator-4.2.5",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
       "name": "provider",
       "rootUri": "file:///C:/Users/Mainul%20Islam/AppData/Local/Pub/Cache/hosted/pub.dev/provider-6.1.5+1",
       "packageUri": "lib/",

@@ -22,4 +22,14 @@ class VitalModel {
       'memory_usage': memoryUsage,
     };
   }
+
+  factory VitalModel.fromJson(Map<String, dynamic> json) {
+    return VitalModel(
+      deviceId: json['device_id'] as String? ?? '',
+      timestamp: json['timestamp'] as String? ?? '',
+      thermalValue: (json['thermal_value'] as num?)?.toInt() ?? 0,
+      batteryLevel: (json['battery_level'] as num?)?.toInt() ?? 0,
+      memoryUsage: (json['memory_usage'] as num?)?.toDouble() ?? 0,
+    );
+  }
 }

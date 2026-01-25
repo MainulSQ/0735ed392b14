@@ -11,7 +11,8 @@
         "dio",
         "equatable",
         "flutter",
-        "flutter_bloc"
+        "flutter_bloc",
+        "percent_indicator"
       ],
       "devDependencies": [
         "flutter_lints",
@@ -41,6 +42,13 @@
         "stream_channel",
         "test_api",
         "vector_math"
+      ]
+    },
+    {
+      "name": "percent_indicator",
+      "version": "4.2.5",
+      "dependencies": [
+        "flutter"
       ]
     },
     {
