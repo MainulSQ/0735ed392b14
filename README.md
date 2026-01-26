@@ -21,13 +21,13 @@ This repository contains the take-home assignment implementation for Optimizely.
 ## Backend (Node.js + Express + SQLite)
 
 ### Prerequisites
-- Node.js 18+ recommended
+- Node.js 18+ recommended (tested with Node.js 20.17.0)
 - npm
 
-### Install
+### Install (Backend)
 ```bash
 cd backend
-npm install
+npm ci   # clean, reproducible install from package-lock
 ```
 
 ### Run (Development)
@@ -44,6 +44,21 @@ http://localhost:3000
 ```bash
 npm test
 ```
+
+### Common Issues
+- **"Cannot find module …/node_modules/minimatch/minimatch.js"**  
+  Your previous install is corrupted. Re-run a clean install:  
+  ```bash
+  cd backend
+  npm ci
+  npm run dev
+  ```
+- **EPERM or spawn errors from `nodemon` in restricted PowerShell**  
+  Start without file watching:  
+  ```bash
+  cd backend
+  npm start
+  ```
 
 ---
 

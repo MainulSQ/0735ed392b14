@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+
+import '../../../../core/errors/app_exceptions.dart';
 import '../../../../core/network/api_client.dart';
 import '../models/vital_model.dart';
 import '../models/vitals_analytics_model.dart';
@@ -8,17 +11,24 @@ class VitalsRemoteDataSource {
   VitalsRemoteDataSource(this.apiClient);
 
   Future<void> submitVitals(VitalModel model) async {
-    await apiClient.dio.post('/api/vitals', data: model.toJson());
+    try {
+      await apiClient.dio.post('/api/vitals', data: model.toJson());
+    } on DioException catch (error) {
+      if (_isNetworkError(error)) {
+        throw const NetworkException();
+      }
+      rethrow;
+    }
   }
 
   Future<List<VitalModel>> fetchVitals({
     required String deviceId,
     int limit = 100,
   }) async {
-    final response = await apiClient.dio.get(
-      '/api/vitals',
-      queryParameters: {'device_id': deviceId, 'limit': limit},
-    );
+    final response = await _safeGet('/api/vitals', {
+      'device_id': deviceId,
+      'limit': limit,
+    });
 
     final dynamic payload = response.data;
     List<dynamic> rawList = const [];
@@ -26,11 +36,8 @@ class VitalsRemoteDataSource {
     if (payload is List) {
       rawList = payload;
     } else if (payload is Map<String, dynamic>) {
-      final dynamic dataList = payload['data'];
       final dynamic itemsList = payload['items'];
-      if (dataList is List) {
-        rawList = dataList;
-      } else if (itemsList is List) {
+      if (itemsList is List) {
         rawList = itemsList;
       }
     }
@@ -49,10 +56,10 @@ class VitalsRemoteDataSource {
     required String deviceId,
     int window = 10,
   }) async {
-    final response = await apiClient.dio.get(
-      '/api/vitals/analytics',
-      queryParameters: {'device_id': deviceId, 'window': window},
-    );
+    final response = await _safeGet('/api/vitals/analytics', {
+      'device_id': deviceId,
+      'window': window,
+    });
 
     final dynamic payload = response.data;
     if (payload is Map<String, dynamic>) {
@@ -60,5 +67,26 @@ class VitalsRemoteDataSource {
     }
 
     return null;
+  }
+
+  Future<Response<dynamic>> _safeGet(
+    String path,
+    Map<String, dynamic> queryParameters,
+  ) async {
+    try {
+      return await apiClient.dio.get(path, queryParameters: queryParameters);
+    } on DioException catch (error) {
+      if (_isNetworkError(error)) {
+        throw const NetworkException();
+      }
+      rethrow;
+    }
+  }
+
+  bool _isNetworkError(DioException error) {
+    return error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.sendTimeout ||
+        error.type == DioExceptionType.connectionError;
   }
 }

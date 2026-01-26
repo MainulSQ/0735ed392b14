@@ -46,6 +46,7 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Loads the vitals history for the current device ID.
   void load() {
     final String? id = deviceId;
     if (id == null || id.isEmpty) {
@@ -98,12 +99,7 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
               ),
             ],
           ),
-          body: BlocConsumer<VitalsHistoryCubit, VitalsHistoryState>(
-            listener: (context, state) {
-              if (state is VitalsHistoryError) {
-                showSnackBar(context, state.message);
-              }
-            },
+          body: BlocBuilder<VitalsHistoryCubit, VitalsHistoryState>(
             builder: (context, state) {
               final analytics = state is VitalsHistoryLoaded
                   ? state.analytics
@@ -290,7 +286,9 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
                       const Center(child: CircularProgressIndicator()),
                     ] else if (state is VitalsHistoryEmpty) ...[
                       const SizedBox(height: 32),
-                      const Center(child: Text('No vitals logged yet.')),
+                      const Center(
+                        child: Text('No data available for this device.'),
+                      ),
                     ] else if (state is VitalsHistoryLoaded) ...[
                       ...state.items.map(
                         (vital) =>
@@ -301,7 +299,11 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
                       Center(
                         child: Column(
                           children: [
-                            const Text('Failed to load vitals.'),
+                            Text(
+                              state.message,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
                             const SizedBox(height: 12),
                             ElevatedButton(
                               onPressed: load,

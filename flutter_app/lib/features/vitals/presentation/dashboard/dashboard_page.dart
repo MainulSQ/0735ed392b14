@@ -27,7 +27,7 @@ class DashboardPageState extends State<DashboardPage> {
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
   }
-
+  
   String thermalLabelFor(int thermalValue) {
     switch (thermalValue) {
       case 0:

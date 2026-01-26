@@ -1,5 +1,7 @@
 import 'package:flutter_app/features/vitals/data/network/network_info.dart';
 
+import '../../../../core/errors/app_exceptions.dart';
+
 import '../../domain/entities/submit_result.dart';
 import '../../domain/entities/vital_entity.dart';
 import '../../domain/entities/vitals_analytics_entity.dart';
@@ -22,7 +24,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
   @override
   Future<void> submitVitals(VitalEntity vital) async {
     if (!await networkInfo.isConnected) {
-      throw Exception('No internet connection');
+      throw const NetworkException();
     }
     final model = VitalModel(
       deviceId: vital.deviceId,
@@ -42,7 +44,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
     int limit = VitalsRepository.defaultLimit,
   }) async {
     if (!await networkInfo.isConnected) {
-      throw Exception('No internet connection');
+      throw const NetworkException();
     }
     final models = await remoteDataSource.fetchVitals(
       deviceId: deviceId,
@@ -139,7 +141,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
     int window = VitalsRepository.defaultAnalyticsWindow,
   }) async {
     if (!await networkInfo.isConnected) {
-      throw Exception('No internet connection');
+      throw const NetworkException();
     }
     final analyticsModel = await remoteDataSource.fetchVitalsAnalytics(
       deviceId: deviceId,

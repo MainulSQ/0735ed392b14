@@ -5,7 +5,7 @@ class GetCurrentVitalsUseCase {
   final DeviceVitalsRepository repository;
 
   GetCurrentVitalsUseCase(this.repository);
-
+  /// Fetches the current vitals for the device.
   Future<DeviceVitalsEntity> call() {
     return repository.getCurrentVitals();
   }
