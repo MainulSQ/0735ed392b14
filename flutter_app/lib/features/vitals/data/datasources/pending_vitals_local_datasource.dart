@@ -16,7 +16,7 @@ class PendingVitalsLocalDataSource {
     DirectoryProvider? directoryProvider,
     this.fileName = 'pending_vitals.json',
   }) : directoryProvider = directoryProvider ?? getApplicationDocumentsDirectory;
-
+  /// Enqueues a vital reading for later submission.
   Future<void> enqueue(VitalModel model) async {
     final items = await readAll();
     items.add(
@@ -27,7 +27,7 @@ class PendingVitalsLocalDataSource {
     );
     await replaceAll(items);
   }
-
+  /// Reads all pending vital readings.
   Future<List<PendingVitalModel>> readAll() async {
     final file = await getFile();
     if (!await file.exists()) {
@@ -59,7 +59,7 @@ class PendingVitalsLocalDataSource {
     items.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return items;
   }
-
+  /// Removes the first N pending vital readings.
   Future<void> removeFirstN(int count) async {
     if (count <= 0) {
       return;
@@ -68,7 +68,7 @@ class PendingVitalsLocalDataSource {
     final remaining = items.skip(count).toList();
     await replaceAll(remaining);
   }
-
+  /// Replaces all pending vital readings with the provided list.
   Future<void> replaceAll(List<PendingVitalModel> remaining) async {
     final file = await getFile();
     final data = {
@@ -77,16 +77,16 @@ class PendingVitalsLocalDataSource {
     await file.parent.create(recursive: true);
     await file.writeAsString(jsonEncode(data));
   }
-
+  /// Counts the number of pending vital readings.
   Future<int> count() async {
     final items = await readAll();
     return items.length;
   }
-
+  /// Clears all pending vital readings.
   Future<void> clear() async {
     await replaceAll([]);
   }
-
+  /// Gets the file where pending vitals are stored.
   Future<File> getFile() async {
     final directory = await directoryProvider();
     return File('${directory.path}/$fileName');

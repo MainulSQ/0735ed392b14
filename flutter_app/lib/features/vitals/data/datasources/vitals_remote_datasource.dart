@@ -21,6 +21,7 @@ class VitalsRemoteDataSource {
     }
   }
 
+  /// Fetches vitals for a specific device.
   Future<List<VitalModel>> fetchVitals({
     required String deviceId,
     int limit = 100,
@@ -52,6 +53,7 @@ class VitalsRemoteDataSource {
     return models;
   }
 
+  /// Fetches vitals analytics for a specific device.
   Future<VitalsAnalyticsModel?> fetchVitalsAnalytics({
     required String deviceId,
     int window = 10,
@@ -69,6 +71,7 @@ class VitalsRemoteDataSource {
     return null;
   }
 
+  /// Helper method to perform safe GET requests with error handling.
   Future<Response<dynamic>> _safeGet(
     String path,
     Map<String, dynamic> queryParameters,
@@ -83,6 +86,7 @@ class VitalsRemoteDataSource {
     }
   }
 
+  /// Determines if the DioException is related to network issues.
   bool _isNetworkError(DioException error) {
     return error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||

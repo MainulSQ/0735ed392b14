@@ -2,6 +2,8 @@ import 'dart:io';
 import 'network_info.dart';
 
 class NetworkInfoImpl implements NetworkInfo {
+
+  /// Checks if the device is connected to the internet by attempting to look up a well-known address.
   @override
   Future<bool> get isConnected async {
     try {

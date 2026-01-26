@@ -63,6 +63,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
         .toList();
   }
 
+  /// Enqueues a vital reading for later submission.
   @override
   Future<void> enqueuePendingVital(VitalEntity vital) async {
     final model = VitalModel(
@@ -75,6 +76,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
     await pendingVitalsLocalDataSource.enqueue(model);
   }
 
+  /// Submits a vital reading or queues it if submission fails.
   @override
   Future<SubmitResult> submitOrQueueVitals(VitalEntity vital) async {
     final model = VitalModel(
@@ -100,6 +102,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
     }
   }
 
+  /// Synchronizes all pending vital readings with the backend.
   @override
   Future<int> syncPendingVitals() async {
     final bool connected = await networkInfo.isConnected;
@@ -135,6 +138,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
     return synced;
   }
 
+  /// Fetches vitals analytics from the remote data source.
   @override
   Future<VitalsAnalyticsEntity?> fetchVitalsAnalytics({
     required String deviceId,

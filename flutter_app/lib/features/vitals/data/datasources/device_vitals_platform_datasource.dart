@@ -7,7 +7,7 @@ class DeviceVitalsPlatformDataSource {
 
   DeviceVitalsPlatformDataSource({MethodChannel? channel})
     : channel = channel ?? const MethodChannel('device_vitals');
-
+  /// Retrieves the current device vitals from the native platform.Using a MethodChannel to invoke native code.
   Future<DeviceVitalsModel> getVitals() async {
     try {
       final result = await channel.invokeMapMethod<String, dynamic>(

@@ -6,7 +6,7 @@ class DeviceVitalsRepositoryImpl implements DeviceVitalsRepository {
   final DeviceVitalsPlatformDataSource dataSource;
 
   DeviceVitalsRepositoryImpl({required this.dataSource});
-
+  /// Fetches the current vitals for the device.
   @override
   Future<DeviceVitalsEntity> getCurrentVitals() async {
     final model = await dataSource.getVitals();
