@@ -4,12 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/vitals_analytics_entity.dart';
 import '../../domain/repositories/vitals_repository.dart';
 import 'vitals_history_state.dart';
+import '../../../../core/errors/app_exceptions.dart';
 
 class VitalsHistoryCubit extends Cubit<VitalsHistoryState> {
   final VitalsRepository repository;
 
   VitalsHistoryCubit(this.repository) : super(const VitalsHistoryInitial());
-
+  /// Loads the vitals history for a specific device.
   Future<void> loadVitals({
     required String deviceId,
     int limit = VitalsRepository.defaultLimit,
@@ -36,7 +37,11 @@ class VitalsHistoryCubit extends Cubit<VitalsHistoryState> {
         emit(VitalsHistoryLoaded(items, analytics: analytics));
       }
     } catch (e) {
-      emit(VitalsHistoryError(e.toString()));
+      if (e is AppException) {
+        emit(VitalsHistoryError(e.message));
+      } else {
+        emit(const VitalsHistoryError('Failed to load vitals.'));
+      }
     }
   }
 }

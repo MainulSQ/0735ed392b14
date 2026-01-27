@@ -16,7 +16,7 @@ class VitalsSubmitCubit extends Cubit<VitalsSubmitState> {
     this.submitOrQueueVitalUseCase,
     this.syncPendingVitalsUseCase,
   ) : super(VitalsSubmitInitial());
-
+  /// Submits a vital reading or queues it if submission fails.
   Future<void> submit(VitalEntity vital) async {
     emit(VitalsSubmitLoading());
 
@@ -31,7 +31,7 @@ class VitalsSubmitCubit extends Cubit<VitalsSubmitState> {
       emit(VitalsSubmitFailure('Failed to submit vitals'));
     }
   }
-
+  /// Synchronizes all pending vital readings with the backend.
   Future<void> syncPending() async {
     emit(VitalsSubmitLoading());
 

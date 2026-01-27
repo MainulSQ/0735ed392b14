@@ -6,7 +6,7 @@ class SubmitOrQueueVitalUseCase {
   final VitalsRepository repository;
 
   SubmitOrQueueVitalUseCase(this.repository);
-
+  /// Submits a vital reading or queues it if submission fails.
   Future<SubmitResult> call(VitalEntity vital) {
     return repository.submitOrQueueVitals(vital);
   }

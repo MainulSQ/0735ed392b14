@@ -12,7 +12,7 @@ class DeviceVitalsCubit extends Cubit<DeviceVitalsState> {
 
   DeviceVitalsCubit(this.getCurrentVitalsUseCase)
       : super(const DeviceVitalsInitial());
-
+  /// Loads the current device vitals.
   Future<void> loadVitals() async {
     emit(const DeviceVitalsLoading());
     try {
@@ -26,7 +26,7 @@ class DeviceVitalsCubit extends Cubit<DeviceVitalsState> {
       emit(const DeviceVitalsError('Failed to load device vitals'));
     }
   }
-
+  // Refreshes the device vitals by reloading them.
   Future<void> refreshVitals() async {
     await loadVitals();
   }

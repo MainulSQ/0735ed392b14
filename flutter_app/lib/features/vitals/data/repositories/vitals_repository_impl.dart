@@ -1,5 +1,7 @@
 import 'package:flutter_app/features/vitals/data/network/network_info.dart';
 
+import '../../../../core/errors/app_exceptions.dart';
+
 import '../../domain/entities/submit_result.dart';
 import '../../domain/entities/vital_entity.dart';
 import '../../domain/entities/vitals_analytics_entity.dart';
@@ -22,7 +24,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
   @override
   Future<void> submitVitals(VitalEntity vital) async {
     if (!await networkInfo.isConnected) {
-      throw Exception('No internet connection');
+      throw const NetworkException();
     }
     final model = VitalModel(
       deviceId: vital.deviceId,
@@ -42,7 +44,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
     int limit = VitalsRepository.defaultLimit,
   }) async {
     if (!await networkInfo.isConnected) {
-      throw Exception('No internet connection');
+      throw const NetworkException();
     }
     final models = await remoteDataSource.fetchVitals(
       deviceId: deviceId,
@@ -61,6 +63,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
         .toList();
   }
 
+  /// Enqueues a vital reading for later submission.
   @override
   Future<void> enqueuePendingVital(VitalEntity vital) async {
     final model = VitalModel(
@@ -73,6 +76,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
     await pendingVitalsLocalDataSource.enqueue(model);
   }
 
+  /// Submits a vital reading or queues it if submission fails.
   @override
   Future<SubmitResult> submitOrQueueVitals(VitalEntity vital) async {
     final model = VitalModel(
@@ -98,6 +102,7 @@ class VitalsRepositoryImpl implements VitalsRepository {
     }
   }
 
+  /// Synchronizes all pending vital readings with the backend.
   @override
   Future<int> syncPendingVitals() async {
     final bool connected = await networkInfo.isConnected;
@@ -133,13 +138,14 @@ class VitalsRepositoryImpl implements VitalsRepository {
     return synced;
   }
 
+  /// Fetches vitals analytics from the remote data source.
   @override
   Future<VitalsAnalyticsEntity?> fetchVitalsAnalytics({
     required String deviceId,
     int window = VitalsRepository.defaultAnalyticsWindow,
   }) async {
     if (!await networkInfo.isConnected) {
-      throw Exception('No internet connection');
+      throw const NetworkException();
     }
     final analyticsModel = await remoteDataSource.fetchVitalsAnalytics(
       deviceId: deviceId,

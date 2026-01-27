@@ -6,15 +6,15 @@ abstract class DeviceVitalsState extends Equatable {
   @override
   List<Object?> get props => [];
 }
-
+/// Initial state before any action has taken place.
 class DeviceVitalsInitial extends DeviceVitalsState {
   const DeviceVitalsInitial();
 }
-
+/// State indicating that device vitals are being loaded.
 class DeviceVitalsLoading extends DeviceVitalsState {
   const DeviceVitalsLoading();
 }
-
+/// State indicating that device vitals have been successfully loaded.
 class DeviceVitalsLoaded extends DeviceVitalsState {
   final DeviceVitalsEntity vitals;
 
@@ -23,7 +23,7 @@ class DeviceVitalsLoaded extends DeviceVitalsState {
   @override
   List<Object?> get props => [vitals];
 }
-
+/// State indicating an error occurred while loading device vitals.
 class DeviceVitalsError extends DeviceVitalsState {
   final String message;
 
