@@ -1,7 +1,8 @@
 # Project-specific ignored file
 REMEMBER.MD
 PROJECT_RECAP.txt
-# Node modules
+
+# Repo hygiene
 node_modules/
 .idea/
 .vscode/
@@ -33,15 +34,12 @@ yarn-error.log*
 Thumbs.db
 
 # IDE/Editor files
-.vscode/
-.idea/
 *.swp
 *.swo
 *~
 
 # Build outputs
 dist/
-build/
 
 # Temporary files
 tmp/
