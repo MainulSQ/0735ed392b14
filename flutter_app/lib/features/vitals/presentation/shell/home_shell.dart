@@ -13,16 +13,16 @@ class HomeShell extends StatefulWidget {
 class HomeShellState extends State<HomeShell> {
   int currentIndex = 0;
 
-  final List<Widget> pages = const [
-    DashboardPage(),
-    VitalsHistoryPage(),
-  ];
+  final List<Widget> pages = const [DashboardPage(), VitalsHistoryPage()];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: pages[currentIndex],
       bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
         currentIndex: currentIndex,
         onTap: (index) {
           setState(() {
@@ -34,10 +34,7 @@ class HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.dashboard_outlined),
             label: 'Dashboard',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.history),
-            label: 'History',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.history), label: 'History'),
         ],
       ),
     );

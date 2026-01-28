@@ -2,12 +2,29 @@
 
 This document explains how and why AI tools were used during development.
 
-**AI was used as a reasoning, drafting, and review aid to accelerate development.**  
-**All architectural decisions, final implementations, debugging, and verification were performed by me.**
+**AI was used as a reasoning, drafting and review aid to accelerate development.**  
+**All architectural decisions, final implementations, debugging and verification were performed by me.**
 
 AI suggestions were treated as initial drafts, not authoritative output.
 
 ---
+
+## Representative AI Prompts (Verbatim)
+
+Below are 3 representative prompts that illustrate how AI was used during development.
+Additional prompts were used during iteration and debugging but are omitted for clarity.
+
+---
+
+**Prompt 1**:
+"Generate an Express.js route for POST /api/vitals with input validation and SQLite persistence."
+
+**Prompt 2**:
+"Draft a Flutter MethodChannel implementation to retrieve Android thermal state, battery level, and memory usage."
+
+**Prompt 3**:
+"Review this rolling average calculation logic and identify edge cases for small datasets."
+
 
 ## How AI Was Used (High-Value Areas)
 
@@ -35,7 +52,7 @@ After identifying the root cause, all temporary debug code was removed.
 
 AI was used to sanity-check validation scenarios, including:
 - Required fields and type enforcement
-- Valid ranges for thermal, battery, and memory values
+- Valid ranges for thermal, battery and memory values
 - Rejection of future timestamps with a small tolerance window
 
 Final validation logic was implemented using **Zod**.  
@@ -86,22 +103,7 @@ The Flutter side remained unchanged.
 
 ---
 
-### 6. Flutter Clean Architecture & State Management
-
-AI was used to assist with drafting and reviewing:
-- Repository and datasource boundaries
-- Use cases and entities
-- Cubit/state structures
-- Error and loading state handling
-
-I made final decisions on:
-- Separation of concerns (no platform or IO logic in UI)
-- Where offline and sync logic belongs
-- How UI reacts to success, failure, and queued states
-
----
-
-### 7. Offline Queue + Manual Sync (Bonus)
+### 6. Offline Queue + Manual Sync (Bonus)
 
 AI was used to propose approaches for offline handling and sync.
 
@@ -117,7 +119,7 @@ Persistence across app restarts and sync behavior were manually verified.
 
 ---
 
-### 8. Testing (Backend + Flutter)
+### 7. Testing (Backend + Flutter)
 
 AI was used to generate test scaffolding and suggest edge cases.
 
@@ -131,7 +133,7 @@ All tests were run locally (`npm test`, `flutter test`).
 
 ---
 
-### 9. Cleanup & Documentation Pass
+### 8. Cleanup & Documentation Pass
 
 After functionality was complete, AI was used for a final cleanup and documentation review focused on clarity and maintainability.
 
@@ -139,7 +141,7 @@ Examples:
 - Ordering routes and adding concise comments
 - Clarifying validation intent
 - Highlighting pure business logic files
-- Removing all temporary debug logs, routes, and scripts
+- Removing all temporary debug logs, routes and scripts
 
 **No runtime behavior or API contracts were changed during this phase.**
 
@@ -152,7 +154,7 @@ Examples:
 - AI did not deploy or submit the project
 - AI did not make final architectural decisions
 
-**All integration, debugging, and verification were performed by me.**
+**All integration, debugging and verification were performed by me.**
 
 ---
 

@@ -8,6 +8,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../domain/entities/vital_entity.dart';
 import '../../domain/repositories/vitals_repository.dart';
 
+enum SnackType { success, error, info, warning }
+
 class VitalsHistoryPage extends StatefulWidget {
   const VitalsHistoryPage({super.key});
 
@@ -40,17 +42,78 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
     super.dispose();
   }
 
-  void showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+  void showSnackBar(BuildContext context, String message, SnackType type) {
+    final Color accentColor = switch (type) {
+      SnackType.success => Colors.green,
+      SnackType.error => Colors.red,
+      SnackType.warning => Colors.orange,
+      SnackType.info => Colors.blue,
+    };
+    final IconData icon = switch (type) {
+      SnackType.success => Icons.check_circle_outline,
+      SnackType.error => Icons.error_outline,
+      SnackType.warning => Icons.warning_amber_outlined,
+      SnackType.info => Icons.info_outline,
+    };
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          margin: const EdgeInsets.all(16),
+          content: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: accentColor, width: 1),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: accentColor.withOpacity(0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: accentColor, size: 18),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(color: Colors.black87),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
   }
 
   /// Loads the vitals history for the current device ID.
   void load() {
     final String? id = deviceId;
     if (id == null || id.isEmpty) {
-      showSnackBar(context, 'Device ID unavailable. Refresh device vitals.');
+      showSnackBar(
+        context,
+        'Device ID unavailable. Refresh device vitals.',
+        SnackType.warning,
+      );
       return;
     }
     historyCubit.loadVitals(
@@ -62,7 +125,11 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
 
   void loadWithDeviceId(String id) {
     if (id.isEmpty) {
-      showSnackBar(context, 'Device ID unavailable. Refresh device vitals.');
+      showSnackBar(
+        context,
+        'Device ID unavailable. Refresh device vitals.',
+        SnackType.warning,
+      );
       return;
     }
     deviceId = id;
@@ -85,13 +152,16 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
             loadWithDeviceId(state.vitals.deviceId);
           }
           if (state is DeviceVitalsError) {
-            showSnackBar(context, state.message);
+            showSnackBar(context, state.message, SnackType.error);
           }
         },
         child: Scaffold(
+          backgroundColor: Colors.white,
           appBar: AppBar(
             title: const Text('Vital History'),
             leading: const Icon(Icons.history_rounded),
+            backgroundColor: Colors.white,
+            surfaceTintColor: Colors.white,
           ),
           body: BlocBuilder<VitalsHistoryCubit, VitalsHistoryState>(
             builder: (context, state) {
@@ -132,7 +202,14 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: colors.surfaceContainerHighest,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: DropdownButtonHideUnderline(
@@ -166,8 +243,12 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
                     Card(
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
+                        side: const BorderSide(color: Colors.black, width: 1),
                       ),
-                      elevation: 0.6,
+                      elevation: 1,
+                      color: Colors.white,
+                      shadowColor: Colors.black12,
+                      surfaceTintColor: Colors.white,
                       child: Padding(
                         padding: const EdgeInsets.all(20),
                         child: Column(
@@ -184,18 +265,41 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
                                   child: Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: colors.surfaceContainerHighest,
+                                      color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: Colors.black,
+                                        width: 1,
+                                      ),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x33000000),
+                                          blurRadius: 1.5,
+                                          spreadRadius: 0.5,
+                                          offset: Offset(0, 1),
+                                        ),
+                                      ],
                                     ),
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          'Thermal',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons
+                                                  .local_fire_department_outlined,
+                                              size: 16,
+                                              color: colors.tertiary,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              'Thermal',
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.bodySmall,
+                                            ),
+                                          ],
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
@@ -213,18 +317,40 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
                                   child: Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: colors.surfaceContainerHighest,
+                                      color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: Colors.black,
+                                        width: 1,
+                                      ),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x33000000),
+                                          blurRadius: 1.5,
+                                          spreadRadius: 0.5,
+                                          offset: Offset(0, 1),
+                                        ),
+                                      ],
                                     ),
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          'Battery',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.battery_full,
+                                              size: 16,
+                                              color: colors.primary,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              'Battery',
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.bodySmall,
+                                            ),
+                                          ],
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
@@ -242,18 +368,40 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
                                   child: Container(
                                     padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
-                                      color: colors.surfaceContainerHighest,
+                                      color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: Colors.black,
+                                        width: 1,
+                                      ),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x33000000),
+                                          blurRadius: 1.5,
+                                          spreadRadius: 0.5,
+                                          offset: Offset(0, 1),
+                                        ),
+                                      ],
                                     ),
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          'Memory',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.memory,
+                                              size: 16,
+                                              color: colors.primary,
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              'Memory',
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.bodySmall,
+                                            ),
+                                          ],
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
@@ -343,39 +491,68 @@ class VitalHistoryCard extends StatelessWidget {
     final int batteryInt = vital.batteryLevel.round();
     final int memoryInt = vital.memoryUsage.round();
 
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      elevation: 0.3,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Card(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Colors.black, width: 1),
+        ),
+        elevation: 1,
+        color: Colors.white,
+        shadowColor: Colors.black12,
+        surfaceTintColor: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      vital.deviceId,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      formatTimestamp(vital.timestamp),
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ],
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(
-                    formatTimestamp(vital.timestamp),
-                    style: Theme.of(context).textTheme.bodyMedium,
+                  MetricChip(
+                    icon: Icons.local_fire_department_outlined,
+                    iconColor: colors.tertiary,
+                    label: '$thermalInt',
+                    colors: colors,
                   ),
-                  const SizedBox(height: 6),
-                  Chip(
-                    label: Text(vital.deviceId),
-                    backgroundColor: colors.surfaceContainerHighest,
+                  const SizedBox(width: 10),
+                  MetricChip(
+                    icon: Icons.battery_full,
+                    iconColor: colors.primary,
+                    label: '$batteryInt%',
+                    colors: colors,
+                  ),
+                  const SizedBox(width: 10),
+                  MetricChip(
+                    icon: Icons.memory,
+                    iconColor: colors.primary,
+                    label: '$memoryInt%',
+                    colors: colors,
                   ),
                 ],
               ),
-            ),
-            Row(
-              children: [
-                Text('$thermalInt'),
-                const SizedBox(width: 10),
-                Text('$batteryInt%'),
-                const SizedBox(width: 10),
-                Text('$memoryInt%'),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -414,5 +591,45 @@ class VitalHistoryCard extends StatelessWidget {
         '${local.day.toString().padLeft(2, '0')} '
         '${local.hour.toString().padLeft(2, '0')}:'
         '${local.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class MetricChip extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final ColorScheme colors;
+
+  const MetricChip({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.colors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.black, width: 1),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 1.5,
+            spreadRadius: 0.5,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: iconColor),
+          Text(label),
+        ],
+      ),
+    );
   }
 }
