@@ -177,7 +177,7 @@ OFFLINE_SYNC.md
 ## UI Features
 
 ### Dashboard
-
+**Pull to Refresh**
 - Shows current vitals from native platform
 - Visual indicators for:
   - Thermal state
@@ -185,7 +185,6 @@ OFFLINE_SYNC.md
   - Memory usage
 - Buttons:
   - **Log Status** (submit or queue)
-  - **Refresh Data**
   - **Sync now** (offline queue)
 
 ### History

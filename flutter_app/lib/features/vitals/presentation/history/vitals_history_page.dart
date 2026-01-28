@@ -92,12 +92,6 @@ class VitalsHistoryPageState extends State<VitalsHistoryPage> {
           appBar: AppBar(
             title: const Text('Vital History'),
             leading: const Icon(Icons.history_rounded),
-            actions: [
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(Icons.download_outlined),
-              ),
-            ],
           ),
           body: BlocBuilder<VitalsHistoryCubit, VitalsHistoryState>(
             builder: (context, state) {
@@ -379,8 +373,6 @@ class VitalHistoryCard extends StatelessWidget {
                 Text('$batteryInt%'),
                 const SizedBox(width: 10),
                 Text('$memoryInt%'),
-                const SizedBox(width: 6),
-                const Icon(Icons.expand_more),
               ],
             ),
           ],

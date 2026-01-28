@@ -15,6 +15,7 @@ class DashboardPage extends StatefulWidget {
 
 class DashboardPageState extends State<DashboardPage> {
   String? lastSyncedTimestamp;
+  bool hasPendingQueue = false;
 
   @override
   void initState() {
@@ -27,7 +28,7 @@ class DashboardPageState extends State<DashboardPage> {
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
   }
-  
+
   String thermalLabelFor(int thermalValue) {
     switch (thermalValue) {
       case 0:
@@ -59,9 +60,12 @@ class DashboardPageState extends State<DashboardPage> {
     final ColorScheme colors = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text('Device Vital Monitor'),
         leading: const Icon(Icons.monitor_heart_outlined),
+        surfaceTintColor: Colors.white,
+        backgroundColor: Colors.white,
       ),
       body: BlocConsumer<DeviceVitalsCubit, DeviceVitalsState>(
         listener: (context, state) {
@@ -88,272 +92,323 @@ class DashboardPageState extends State<DashboardPage> {
               ? '--'
               : formatTimeLabel(lastSyncedTimestamp!);
           final double thermalPercent = thermalLevel / 3.0;
+          final ButtonStyle primaryButtonStyle = ElevatedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            backgroundColor: colors.primary,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          );
+          final ButtonStyle secondaryButtonStyle = OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          );
+          final Color syncColor = hasPendingQueue ? Colors.red : Colors.green;
+          final ButtonStyle syncButtonStyle = ElevatedButton.styleFrom(
+            minimumSize: const Size.fromHeight(48),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            backgroundColor: syncColor,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          );
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              if (isLoading) ...[
-                const LinearProgressIndicator(),
-                const SizedBox(height: 16),
-              ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Chip(
-                    label: Text(deviceIdLabel),
-                    backgroundColor: colors.surfaceContainerHighest,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        'Last updated: $timeLabel',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      Text(
-                        'Last synced: $lastSyncedLabel',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
+          return RefreshIndicator(
+            onRefresh: () async {
+              await context.read<DeviceVitalsCubit>().refreshVitals();
+            },
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (isLoading) ...[
+                  const LinearProgressIndicator(),
+                  const SizedBox(height: 16),
                 ],
-              ),
-              const SizedBox(height: 16),
-              Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                elevation: 0.6,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Thermal State',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 16),
-                      LinearPercentIndicator(
-                        lineHeight: 10,
-                        percent: thermalPercent.clamp(0, 1).toDouble(),
-                        backgroundColor: colors.surfaceContainerHighest,
-                        progressColor: colors.tertiary,
-                        barRadius: const Radius.circular(10),
-                      ),
-                      const SizedBox(height: 16),
-                      Center(
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.local_fire_department_outlined,
-                              color: colors.tertiary,
-                              size: 28,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '$thermalLevel',
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            Chip(
-                              label: Text(thermalLabel),
-                              backgroundColor: colors.surfaceContainerHighest,
-                            ),
-                          ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Chip(
+                      label: Text(deviceIdLabel),
+                      backgroundColor: Colors.white,
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'Last updated: $timeLabel',
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
-                      ),
-                    ],
+                        Text(
+                          'Last synced: $lastSyncedLabel',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                elevation: 0.6,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Battery Status',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
+                  elevation: 0.6,
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Thermal State',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 16),
+                        LinearPercentIndicator(
+                          lineHeight: 10,
+                          percent: thermalPercent.clamp(0, 1).toDouble(),
+                          backgroundColor: colors.surfaceContainerHighest,
+                          progressColor: colors.tertiary,
+                          barRadius: const Radius.circular(10),
+                        ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: Column(
                             children: [
-                              Icon(Icons.battery_full, color: colors.primary),
-                              const SizedBox(width: 8),
+                              Icon(
+                                Icons.local_fire_department_outlined,
+                                color: colors.tertiary,
+                                size: 28,
+                              ),
+                              const SizedBox(height: 8),
                               Text(
-                                'Battery Level',
-                                style: Theme.of(context).textTheme.bodyMedium,
+                                '$thermalLevel',
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineMedium,
+                              ),
+                              const SizedBox(height: 8),
+                              Chip(
+                                label: Text(thermalLabel),
+                                backgroundColor: colors.surfaceContainerHighest,
                               ),
                             ],
                           ),
-                          Text(
-                            '${(batteryPercent * 100).round()}%',
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(color: colors.primary),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      LinearPercentIndicator(
-                        lineHeight: 12,
-                        percent: batteryPercent.clamp(0, 1).toDouble(),
-                        backgroundColor: colors.surfaceContainerHighest,
-                        progressColor: colors.primary,
-                        barRadius: const Radius.circular(10),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: const [Text('0%'), Text('50%'), Text('100%')],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                elevation: 0.6,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Memory Usage',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 12),
-                      Center(
-                        child: Column(
+                const SizedBox(height: 16),
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 0.6,
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Battery Status',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            CircularPercentIndicator(
-                              radius: 60,
-                              lineWidth: 10,
-                              percent: memoryPercent.clamp(0, 1).toDouble(),
-                              circularStrokeCap: CircularStrokeCap.round,
-                              progressColor: colors.primary,
-                              backgroundColor: colors.surfaceContainerHighest,
-                              center: Text(
-                                '${(memoryPercent * 100).round()}%',
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
+                            Row(
+                              children: [
+                                Icon(Icons.battery_full, color: colors.primary),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Battery Level',
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 12),
-                            Text(hasVitals ? 'Memory usage updated' : '--'),
+                            Text(
+                              '${(batteryPercent * 100).round()}%',
+                              style: Theme.of(context).textTheme.headlineSmall
+                                  ?.copyWith(color: colors.primary),
+                            ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 12),
+                        LinearPercentIndicator(
+                          lineHeight: 12,
+                          percent: batteryPercent.clamp(0, 1).toDouble(),
+                          backgroundColor: colors.surfaceContainerHighest,
+                          progressColor: colors.primary,
+                          barRadius: const Radius.circular(10),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: const [
+                            Text('0%'),
+                            Text('50%'),
+                            Text('100%'),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              BlocConsumer<VitalsSubmitCubit, VitalsSubmitState>(
-                listener: (context, submitState) {
-                  if (submitState is VitalsSubmitSuccess) {
-                    showSnackBar(context, 'Submitted successfully');
-                  }
-                  if (submitState is VitalsSubmitQueued) {
-                    showSnackBar(context, submitState.message);
-                  }
-                  if (submitState is VitalsSyncSuccess) {
-                    setState(() {
-                      lastSyncedTimestamp =
-                          DateTime.now().toUtc().toIso8601String();
-                    });
-                    if (submitState.syncedCount == 0) {
-                      showSnackBar(context, 'No pending logs');
-                    } else {
-                      showSnackBar(
-                        context,
-                        'Synced ${submitState.syncedCount} pending logs',
-                      );
-                    }
-                  }
-                  if (submitState is VitalsSyncFailure) {
-                    showSnackBar(context, submitState.message);
-                  }
-                  if (submitState is VitalsSubmitFailure) {
-                    showSnackBar(context, submitState.message);
-                  }
-                },
-                builder: (context, submitState) {
-                  final isSubmitting = submitState is VitalsSubmitLoading;
-                  return SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: isSubmitting
-                          ? null
-                          : () {
-                              if (vitals == null) {
-                                showSnackBar(
-                                  context,
-                                  'Refresh first to load vitals',
-                                );
-                                return;
-                              }
-
-                              final vital = VitalEntity(
-                                deviceId: vitals.deviceId,
-                                timestamp: vitals.timestamp,
-                                thermalValue: vitals.thermalValue,
-                                batteryLevel: vitals.batteryLevel,
-                                memoryUsage: vitals.memoryUsage,
-                              );
-
-                              context.read<VitalsSubmitCubit>().submit(vital);
-                            },
-                      child: isSubmitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Log Status'),
+                const SizedBox(height: 16),
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 0.6,
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Memory Usage',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 12),
+                        Center(
+                          child: Column(
+                            children: [
+                              CircularPercentIndicator(
+                                radius: 60,
+                                lineWidth: 10,
+                                percent: memoryPercent.clamp(0, 1).toDouble(),
+                                circularStrokeCap: CircularStrokeCap.round,
+                                progressColor: colors.primary,
+                                backgroundColor: colors.surfaceContainerHighest,
+                                center: Text(
+                                  '${(memoryPercent * 100).round()}%',
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(hasVitals ? 'Memory usage updated' : '--'),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: isLoading
-                      ? null
-                      : () {
-                          context.read<VitalsSubmitCubit>().syncPending();
-                        },
-                  icon: const Icon(Icons.cloud_upload_outlined),
-                  label: const Text('Sync now'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: isLoading
-                      ? null
-                      : () {
-                          context.read<DeviceVitalsCubit>().refreshVitals();
-                        },
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Refresh Data'),
+                const SizedBox(height: 20),
+                BlocConsumer<VitalsSubmitCubit, VitalsSubmitState>(
+                  listener: (context, submitState) {
+                    if (submitState is VitalsSubmitSuccess) {
+                      showSnackBar(context, 'Submitted successfully');
+                    }
+                    if (submitState is VitalsSubmitQueued) {
+                      setState(() {
+                        hasPendingQueue = true;
+                      });
+                      showSnackBar(context, submitState.message);
+                    }
+                    if (submitState is VitalsSyncSuccess) {
+                      if (submitState.syncedCount == 0) {
+                        if (hasPendingQueue) {
+                          showSnackBar(
+                            context,
+                            'Sync failed or offline - pending logs remain',
+                          );
+                        } else {
+                          showSnackBar(context, 'No pending logs');
+                        }
+                      } else {
+                        setState(() {
+                          lastSyncedTimestamp = DateTime.now()
+                              .toUtc()
+                              .toIso8601String();
+                          hasPendingQueue = false;
+                        });
+                        showSnackBar(
+                          context,
+                          'Synced ${submitState.syncedCount} pending logs',
+                        );
+                      }
+                    }
+                    if (submitState is VitalsSyncFailure) {
+                      setState(() {
+                        hasPendingQueue = true;
+                      });
+                      showSnackBar(context, submitState.message);
+                    }
+                    if (submitState is VitalsSubmitFailure) {
+                      showSnackBar(context, submitState.message);
+                    }
+                  },
+                  builder: (context, submitState) {
+                    final isSubmitting = submitState is VitalsSubmitLoading;
+                    return SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: primaryButtonStyle,
+                        onPressed: isSubmitting
+                            ? null
+                            : () {
+                                if (vitals == null) {
+                                  showSnackBar(
+                                    context,
+                                    'Refresh first to load vitals',
+                                  );
+                                  return;
+                                }
+
+                                final vital = VitalEntity(
+                                  deviceId: vitals.deviceId,
+                                  timestamp: vitals.timestamp,
+                                  thermalValue: vitals.thermalValue,
+                                  batteryLevel: vitals.batteryLevel,
+                                  memoryUsage: vitals.memoryUsage,
+                                );
+
+                                context.read<VitalsSubmitCubit>().submit(vital);
+                              },
+                        child: isSubmitting
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.assignment_turned_in_outlined),
+                                  SizedBox(width: 8),
+                                  Text('Log Status'),
+                                ],
+                              ),
+                      ),
+                    );
+                  },
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    style: syncButtonStyle,
+                    onPressed: isLoading
+                        ? null
+                        : () {
+                            context.read<VitalsSubmitCubit>().syncPending();
+                          },
+                    icon: const Icon(Icons.cloud_upload_outlined),
+                    label: const Text('Sync now'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
           );
         },
       ),
