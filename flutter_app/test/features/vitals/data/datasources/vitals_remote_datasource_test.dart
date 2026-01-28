@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_app/core/errors/app_exceptions.dart';
 import 'package:flutter_app/core/network/api_client.dart';
 import 'package:flutter_app/features/vitals/data/datasources/vitals_remote_datasource.dart';
 import 'package:flutter_app/features/vitals/data/models/vital_model.dart';
@@ -184,7 +185,7 @@ void main() {
 
       expect(
         () => dataSource.fetchVitals(deviceId: 'dev-1'),
-        throwsA(isA<DioException>()),
+        throwsA(isA<NetworkException>()),
       );
     });
   });
