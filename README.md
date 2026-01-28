@@ -162,9 +162,9 @@ No sensor plugins are used.
 When submitting vitals:
 
 - If device is **offline** or POST fails:
-  - The reading is saved locally
+  - The reading is saved locally in a JSON file (`pending_vitals.json`)
 - Data **persists across app restarts**
-- User can manually sync later
+- Sync is manual only via **Sync now**
 
 Details are fully documented in:
 
