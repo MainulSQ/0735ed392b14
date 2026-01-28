@@ -1,88 +1,234 @@
-﻿# DECISIONS
+﻿# Design Decisions
 
-This document records ambiguities, options considered, and tradeoffs.
+This document records key ambiguities identified during development, the options considered, the final decisions made and the associated trade-offs.
 
-## Ambiguity 1: Which platform(s) to implement
-**Question**: Android only, iOS only, or both?
+---
 
-**Options**:
+## Ambiguity 1: Which platform(s) to implement for native vitals
+
+### Question
+Should native vitals be implemented on Android only, iOS only or both?
+
+### Options considered
 - Android only
 - iOS only
-- Both
+- Both Android and iOS
 
-**Decision**: Android only.
-**Reasoning**: Android provides clear APIs for thermal, battery, and memory
-access and is the most reliable path to a complete MethodChannel solution.
-**Tradeoff**: No bonus for "both platforms".
+### Decision
+**Implement both Android and iOS.**
+
+### Reasoning
+Android provides direct access to thermal, battery, and memory APIs and was implemented first to ensure correctness. After stabilizing the MethodChannel contract, the same contract was implemented on iOS to demonstrate cross-platform parity and robustness.
+
+### Trade-offs
+- Cross-platform demonstration
+- Additional implementation and testing time
+- Some platform differences (e.g., thermal APIs) require normalization
 
 ---
 
 ## Ambiguity 2: Backend stack and persistence
-**Question**: What backend and storage ensure a stable, repeatable setup?
 
-**Options**:
+### Question
+Which backend stack and persistence mechanism best fit a take-home assignment?
+
+### Options considered
 - Node.js + Express + SQLite
-- Node.js + JSON file
+- Node.js + JSON file storage
 - .NET + SQLite
 
-**Decision**: Node.js + Express + SQLite.
-**Reasoning**: Simple local setup, file-based persistence, no external services.
-**Tradeoff**: Not scalable, but perfect for this assignment.
+### Decision
+**Use Node.js + Express + SQLite.**
+
+### Reasoning
+SQLite provides file-based persistence without external dependencies, making the project easy to run locally while still supporting structured queries needed for analytics.
+
+### Trade-offs
+- Easy local setup
+- No external dependencies
+- Not horizontally scalable
+- Acceptable for a local, evaluation-focused assignment
 
 ---
 
-## Ambiguity 3: Rolling average window size
-**Question**: What does "rolling average" mean without a specified window?
+## Ambiguity 3: Rolling average definition
 
-**Options**:
-- Entire history
-- Fixed last N logs
-- Time-based window
+### Question
+What does "rolling average" mean when no window definition is provided?
 
-**Decision**: Fixed last N logs, default N=10.
-**Reasoning**: Predictable, fast, and easy to test; supports a `window` query.
-**Tradeoff**: Window is count-based, not time-based.
+### Options considered
+- Entire dataset
+- Fixed last N readings
+- Time-based window (e.g., last X minutes)
+
+### Decision
+**Use a fixed count-based window, defaulting to the last 10 readings.**
+
+### Reasoning
+Count-based windows are deterministic, simple to test and align well with API query parameters.
+
+### Trade-offs
+- Deterministic and testable
+- Less expressive than time-based analytics
+- Simpler and clearer for this scope
 
 ---
 
 ## Ambiguity 4: Analytics scope
-**Question**: Global or per-device analytics?
 
-**Options**:
-- Global across all devices
-- Per-device by `device_id`
+### Question
+Should analytics be computed globally or per device?
 
-**Decision**: Per-device analytics.
-**Reasoning**: Mixing devices produces misleading results.
-**Tradeoff**: Requires `device_id` parameter for analytics calls.
+### Options considered
+- Aggregate analytics across all devices
+- Analytics scoped by `device_id`
+
+### Decision
+**Compute analytics per device.**
+
+### Reasoning
+Combining metrics from different devices would produce misleading results. Scoping analytics by device preserves correctness.
+
+### Trade-offs
+- Maintains data integrity
+- Requires explicit `device_id` parameter in analytics requests
 
 ---
 
-## Bonus: Offline queue + sync
-**Why chosen**: Highest user value with minimal risk and no backend changes.
+## Ambiguity 5: MethodChannel contract design
 
-**How it works**:
-- `submitOrQueueVitals` attempts POST; if offline/fail, it queues locally.
-- `syncPendingVitals` uploads up to 50 queued items FIFO and stops on failure.
+### Question
+How granular should the MethodChannel API be?
 
-**Storage**:
-- File: `pending_vitals.json`
-- Directory: application documents directory via `path_provider`
+### Options considered
+- One method per metric (battery, thermal, memory)
+- Single method returning a full vitals payload
 
-**FIFO and stop-on-failure**:
-- FIFO keeps ordering aligned with time collected.
-- Stop on failure prevents losing data and allows a clean retry.
+### Decision
+**Use a single `getVitals` MethodChannel call returning a unified payload.**
 
-**Tradeoffs**:
-- Manual sync only (no background tasks).
-- Adds `path_provider` for stable storage path.
+### Reasoning
+A single call simplifies the Flutter side, ensures consistency across metrics and reduces platform-channel overhead.
+
+### Trade-offs
+- Simpler, more maintainable contract
+- Reduced platform-channel overhead
+- Less flexibility for partial updates
+
+---
+
+## Ambiguity 6: Handling unsupported or unreliable thermal readings
+
+### Question
+How should devices that cannot provide reliable thermal data be handled?
+
+### Options considered
+- Throw an error
+- Return `null` / unknown
+- Return a safe fallback value
+
+### Decision
+**Return a safe fallback value (0).**
+
+### Reasoning
+Failing hard would break the entire vitals flow. A fallback allows the app to remain functional while clearly documenting the limitation.
+
+### Trade-offs
+- App remains stable
+- A value of `0` may represent "unknown" rather than truly "none"
+- Prefer stability over precision
+
+---
+
+## Ambiguity 7: Offline handling for failed submissions (Bonus)
+
+### Question
+How should vitals be handled when the device is offline or submission fails?
+
+### Options considered
+- Drop the data
+- Retry immediately only
+- Persist locally and sync later
+
+### Decision
+**Implement offline queue + manual sync.**
+
+### Reasoning
+Persisting failed submissions ensures no data loss while avoiding background execution complexity.
+
+### Implementation
+- Failed submissions are stored in `pending_vitals.json`
+- Stored in the application documents directory via `path_provider`
+- FIFO order is preserved
+- Manual "Sync now" uploads pending items
+
+### Trade-offs
+- No data loss
+- Simple, predictable behavior
+- Manual sync only (no background workers)
+- Adds a small dependency (`path_provider`) for safe storage
+
+---
+
+## Ambiguity 8: Local persistence format for offline queue
+
+### Question
+What format should be used for offline persistence?
+
+### Options considered
+- SQLite (`sqflite`)
+- JSON file
+- SharedPreferences
+
+### Decision
+**Use a JSON file.**
+
+### Reasoning
+A JSON file is simple, transparent and sufficient for small queues while keeping the data layer testable.
+
+### Trade-offs
+- Simple and transparent
+- Easy to test
+- Less robust than a database for large queues
+- Acceptable for assignment scale
+
+---
+
+## Ambiguity 9: API base URL configuration
+
+### Question
+How should the backend base URL be configured for different environments?
+
+### Options considered
+- Hardcode a LAN IP
+- Hardcode `localhost`
+- Make it configurable via build-time configuration
+
+### Decision
+**Use a configurable base URL via `--dart-define`, with a safe default.**
+
+### Reasoning
+Hardcoding a LAN IP breaks first-run experience for reviewers. A configurable base URL ensures the app runs without code changes.
+
+### Trade-offs
+- Works out-of-box for reviewers
+- Flexible for different environments
+- Slightly more setup complexity
+- Much safer for evaluation
 
 ---
 
 ## Assumptions Made
-- Android is the required platform for native sensor support.
-- Network availability is approximated via a simple connectivity check.
 
-## Questions I Would Ask
-- Should analytics be time-based rather than count-based?
-- Is background sync expected or restricted for this assignment?
+- Device clocks are reasonably accurate (±2 minutes)
+- Vitals are device-specific and should not be aggregated
+- Background execution is not required for this assignment
+- Manual sync is acceptable for offline handling
+
+---
+
+## Open Questions for Product / Reviewer
+
+- Should analytics be time-based instead of count-based?
+- Should offline sync be automatic on app resume?
+- Is "unknown" preferable to numeric fallback for thermal state?
