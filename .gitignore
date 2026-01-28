@@ -3,7 +3,14 @@ REMEMBER.MD
 PROJECT_RECAP.txt
 # Node modules
 node_modules/
-
+.idea/
+.vscode/
+backend/coverage/
+**/*.db
+**/*.db-wal
+**/*.db-shm
+build/
+.dart_tool/
 # Environment variables
 .env
 .env.local
